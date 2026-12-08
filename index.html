@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>BMAN MP3 — Personal Audio Converter</title>
+<style>
+:root{color-scheme:dark;--bg:#080e19;--panel:#111c2d;--panel2:#17253a;--line:#2a3a51;--muted:#9aaac0;--blue:#28a9ee;--white:#f4f8fc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#173452 0,transparent 55%),var(--bg);color:var(--white);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+main{width:min(760px,calc(100% - 32px));margin:48px auto}.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:26px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#36baff,#1473ba);display:grid;place-items:center;font-size:23px;font-weight:800;color:white;box-shadow:0 8px 30px #168bd844}.brand h1{font-size:26px;letter-spacing:1.5px;margin:0}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:2.4px}
+.hero{text-align:center;margin-bottom:28px}.hero h2{font-size:clamp(27px,5vw,39px);line-height:1.12;margin:0 0 10px}.hero p{color:var(--muted);margin:0}.panel{background:linear-gradient(180deg,#142238,#101a2a);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,28px);box-shadow:0 22px 70px #0005}
+.tabs{display:flex;gap:8px;margin-bottom:20px}.tab{flex:1;border:1px solid var(--line);background:#0c1625;color:var(--muted);padding:11px;border-radius:11px;cursor:pointer;font-weight:650}.tab.active{background:#15395a;color:#fff;border-color:#247fba}
+.drop{border:1.5px dashed #41617f;background:#0d1929;border-radius:16px;padding:30px 18px;text-align:center;cursor:pointer;transition:.2s}.drop.drag{border-color:var(--blue);background:#102a40}.drop .cloud{font-size:34px;color:#55bfff}.drop strong{display:block;font-size:17px;margin:6px}.drop span{color:var(--muted);font-size:13px}
+input[type=file]{display:none}.urlrow{display:flex;gap:9px}.urlrow input,.textinput{width:100%;min-width:0;background:#0a1422;border:1px solid var(--line);border-radius:11px;color:white;padding:13px;font:inherit;outline:none}.urlrow input:focus,.textinput:focus{border-color:var(--blue)}
+button.primary{background:linear-gradient(135deg,#27aef2,#1476bf);border:0;border-radius:11px;color:white;font-weight:750;padding:13px 19px;cursor:pointer;white-space:nowrap}button:disabled{opacity:.45;cursor:not-allowed}
+.settings{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0;padding:13px 15px;background:#0c1726;border:1px solid var(--line);border-radius:12px}.settings small{display:block;color:var(--muted)}.quality{font-weight:800;color:#6bcaff}
+.filelist{display:grid;gap:9px;margin-top:16px}.file{display:flex;align-items:center;gap:12px;padding:11px 12px;background:#0b1625;border:1px solid var(--line);border-radius:12px}.file .fileicon{font-size:20px}.file .meta{min-width:0;flex:1}.file .filename{font-weight:650;overflow-wrap:anywhere}.file .size{font-size:12px;color:var(--muted)}.remove{border:0;background:transparent;color:#aabbd0;font-size:20px;cursor:pointer}
+.actions{display:flex;gap:10px;margin-top:18px}.actions button{flex:1}.secondary{background:#1b2b41;color:#e8f3ff;border:1px solid var(--line);border-radius:11px;padding:13px;font-weight:650;cursor:pointer}
+.status{margin-top:15px;color:var(--muted);font-size:13px;min-height:20px}.progress{height:7px;background:#0a1422;border-radius:20px;overflow:hidden;margin-top:8px;display:none}.bar{height:100%;width:0;background:linear-gradient(90deg,#24a8ed,#75d2ff);transition:width .2s}
+.notice{margin-top:18px;padding:13px 14px;border-radius:12px;background:#18263a;color:#b9c9dc;font-size:12px;border:1px solid #2b405a}.notice b{color:#eef7ff}.hidden{display:none!important}.downloads{display:grid;gap:8px;margin-top:15px}.download{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;background:#0b1928;border:1px solid #285173;border-radius:11px}.download a{color:#73ceff;text-decoration:none;font-weight:700}.footer{text-align:center;color:#74869d;font-size:12px;margin:20px 0}
+@media(max-width:520px){main{margin:25px auto}.urlrow{flex-direction:column}.actions{flex-direction:column}.settings{align-items:flex-start}}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><div class="logo">B</div><div><h1>BMAN MP3</h1><small>PERSONAL AUDIO CONVERTER</small></div></div>
+  <header class="hero"><h2>Your music. Your quality.</h2><p>Convert your own audio and video files to high-quality MP3.</p></header>
+  <section class="panel">
+    <div class="tabs">
+      <button class="tab active" id="fileTab">Upload files</button>
+      <button class="tab" id="urlTab">Media URL</button>
+    </div>
+    <div id="filePane">
+      <label class="drop" id="drop">
+        <div class="cloud">⇧</div><strong>Drop your files here or browse</strong>
+        <span>MP4 · MOV · MKV · WAV · M4A · AAC · FLAC · OGG and more</span>
+        <input id="picker" type="file" multiple accept="audio/*,video/*,.mkv,.avi,.webm,.flac,.ogg">
+      </label>
+      <div class="filelist" id="fileList"></div>
+    </div>
+    <div id="urlPane" class="hidden">
+      <p style="color:var(--muted);font-size:13px;margin:0 0 12px">Paste a direct link to an audio/video file that you own or are authorized to convert. The host must allow browser access (CORS).</p>
+      <div class="urlrow"><input id="mediaUrl" type="url" placeholder="https://example.com/my-video.mp4"><button class="primary" id="addUrl">Add URL</button></div>
+      <div class="notice"><b>YouTube note:</b> YouTube watch links are not directly downloadable by this tool. Use an authorized download/export provided by the rights holder or platform, then upload that file here.</div>
+    </div>
+    <div class="settings"><div><b>Output format</b><small>MP3 audio</small></div><div style="text-align:right"><b class="quality">320 kbps</b><small>High quality</small></div></div>
+    <div class="actions"><button class="primary" id="convert" disabled>Convert to MP3</button><button class="secondary" id="clear">Clear list</button></div>
+    <div class="status" id="status" aria-live="polite">Add one or more files to get started.</div>
+    <div class="progress" id="progress"><div class="bar" id="bar"></div></div>
+    <div class="downloads" id="downloads"></div>
+    <div class="notice">Conversion runs in your browser using FFmpeg. Your selected files are processed locally and are not uploaded to a conversion server. 320 kbps is the output encoding setting; it cannot restore quality that was not present in the original.</div>
+  </section>
+  <div class="footer">BMAN MP3 · Personal-use tool · No account required</div>
+</main>
+<script type="module">
+import { FFmpeg } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js';
+import { toBlobURL } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js';
+
+const $ = id => document.getElementById(id);
+const ffmpeg = new FFmpeg();
+let loaded = false, files = [], busy = false;
+const setStatus = s => $('status').textContent = s;
+const fmt = n => n < 1024*1024 ? (n/1024).toFixed(0)+' KB' : (n/1024/1024).toFixed(1)+' MB';
+function switchTab(which){
+  $('filePane').classList.toggle('hidden',which!=='file');
+  $('urlPane').classList.toggle('hidden',which!=='url');
+  $('fileTab').classList.toggle('active',which==='file');
+  $('urlTab').classList.toggle('active',which==='url');
+}
+$('fileTab').onclick=()=>switchTab('file'); $('urlTab').onclick=()=>switchTab('url');
+function render(){
+  $('fileList').innerHTML='';
+  files.forEach((f,i)=>{
+    const row=document.createElement('div'); row.className='file';
+    const icon=document.createElement('div'); icon.className='fileicon'; icon.textContent=f.name.match(/\.(mp4|mov|mkv|avi|webm)$/i)?'🎬':'🎵';
+    const meta=document.createElement('div'); meta.className='meta';
+    const name=document.createElement('div'); name.className='filename'; name.textContent=f.name;
+    const size=document.createElement('div'); size.className='size'; size.textContent=fmt(f.size);
+    meta.append(name,size);
+    const del=document.createElement('button'); del.className='remove'; del.textContent='×'; del.title='Remove file'; del.disabled=busy; del.onclick=()=>{files.splice(i,1);render()};
+    row.append(icon,meta,del); $('fileList').append(row);
+  });
+  $('convert').disabled=!files.length||busy;
+}
+function addFiles(list){for(const f of list){if(!files.some(x=>x.name===f.name&&x.size===f.size&&x.lastModified===f.lastModified))files.push(f)}render();setStatus(files.length?`${files.length} file(s) ready.`:'Add one or more files to get started.')}
+$('picker').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('drag')};
+$('drop').ondragleave=()=> $('drop').classList.remove('drag');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('drag');addFiles(e.dataTransfer.files)};
+$('clear').onclick=()=>{if(busy)return;files=[];$('downloads').innerHTML='';render();setStatus('List cleared.')};
+$('addUrl').onclick=async()=>{
+  const url=$('mediaUrl').value.trim(); if(!url)return;
+  try{
+    new URL(url);
+    setStatus('Fetching direct media URL…');
+    const response=await fetch(url);
+    if(!response.ok)throw new Error('The server returned '+response.status);
+    const blob=await response.blob();
+    if(!blob.type.startsWith('audio/')&&!blob.type.startsWith('video/')&&!/\.(mp3|mp4|wav|m4a|mov|webm|ogg|flac|aac)(\?|$)/i.test(url))throw new Error('That link does not appear to point to a media file.');
+    const filename=decodeURIComponent(new URL(url).pathname.split('/').pop()||'media-file').replace(/[^\w.\-]+/g,'_');
+    addFiles([new File([blob],filename,{type:blob.type||'application/octet-stream'})]);
+    $('mediaUrl').value=''; switchTab('file');
+  }catch(err){setStatus('Could not access that URL: '+err.message+'. The source may block browser access (CORS), require sign-in, or not be a direct media file.')}
+};
+async function loadEngine(){
+  if(loaded)return;
+  setStatus('Loading conversion engine (first use may take a little while)…');
+  const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
+  await ffmpeg.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
+  loaded=true;
+}
+$('convert').onclick=async()=>{
+  if(busy||!files.length)return;
+  busy=true;render();$('downloads').innerHTML='';$('progress').style.display='block';$('bar').style.width='0%';
+  try{
+    await loadEngine();
+    const total=files.length;
+    for(let i=0;i<total;i++){
+      const f=files[i]; setStatus(`Converting ${i+1} of ${total}: ${f.name}`);
+      const ext=(f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
+      const input=`input_${i}.${ext}`, output=`bman_${i}.mp3`;
+      await ffmpeg.writeFile(input,new Uint8Array(await f.arrayBuffer()));
+      const code=await ffmpeg.exec(['-i',input,'-vn','-codec:a','libmp3lame','-b:a','320k','-ar','44100',output]);
+      if(code!==0)throw new Error('FFmpeg could not convert '+f.name);
+      const data=await ffmpeg.readFile(output);
+      const blob=new Blob([data.buffer],{type:'audio/mpeg'});
+      const href=URL.createObjectURL(blob);
+      const wrap=document.createElement('div');wrap.className='download';
+      const label=document.createElement('span');label.textContent=f.name.replace(/\.[^.]+$/,'')+'.mp3';
+      const link=document.createElement('a');link.href=href;link.download=f.name.replace(/\.[^.]+$/,'')+'.mp3';link.textContent='Download MP3';
+      wrap.append(label,link);$('downloads').append(wrap);
+      await ffmpeg.deleteFile(input);await ffmpeg.deleteFile(output);
+      $('bar').style.width=Math.round((i+1)/total*100)+'%';
+    }
+    setStatus('Finished. Your MP3 files are ready to download.');
+  }catch(err){setStatus('Conversion error: '+(err?.message||String(err)));}
+  finally{busy=false;render();}
+};
+</script>
+</body>
+</html>
