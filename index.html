@@ -229,11 +229,30 @@ preview.appendChild(uploadBtn);
 };
 async function loadEngine(){
   if(loaded)return;
+
   setStatus('Loading conversion engine (first use may take a little while)…');
+
   const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
-  await ffmpeg.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
+  const workerBase='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm';
+
+  await ffmpeg.load({
+    classWorkerURL: await toBlobURL(
+      workerBase+'/worker.js',
+      'text/javascript'
+    ),
+    coreURL: await toBlobURL(
+      base+'/ffmpeg-core.js',
+      'text/javascript'
+    ),
+    wasmURL: await toBlobURL(
+      base+'/ffmpeg-core.wasm',
+      'application/wasm'
+    )
+  });
+
   loaded=true;
 }
+
 $('convert').onclick=async()=>{
   if(busy||!files.length)return;
   busy=true;render();$('downloads').innerHTML='';$('progress').style.display='block';$('bar').style.width='0%';
