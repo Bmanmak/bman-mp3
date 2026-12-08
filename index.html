@@ -89,19 +89,122 @@ $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('drag')};
 $('drop').ondragleave=()=> $('drop').classList.remove('drag');
 $('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('drag');addFiles(e.dataTransfer.files)};
 $('clear').onclick=()=>{if(busy)return;files=[];$('downloads').innerHTML='';render();setStatus('List cleared.')};
-$('addUrl').onclick=async()=>{
-  const url=$('mediaUrl').value.trim(); if(!url)return;
-  try{
-    new URL(url);
+$('addUrl').onclick = async () => {
+  const url = $('mediaUrl').value.trim();
+
+  if (!url) {
+    setStatus('Please enter a media URL.');
+    return;
+  }
+
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.toLowerCase();
+
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      throw new Error('Only HTTP and HTTPS links are supported.');
+    }
+
+    const isYouTube =
+      host === 'youtu.be' ||
+      host.endsWith('.youtu.be') ||
+      host === 'youtube.com' ||
+      host.endsWith('.youtube.com') ||
+      host === 'youtube-nocookie.com' ||
+      host.endsWith('.youtube-nocookie.com');
+
+    if (isYouTube) {
+      let videoId = '';
+
+      if (host === 'youtu.be' || host.endsWith('.youtu.be')) {
+        videoId = parsed.pathname.split('/').filter(Boolean)[0] || '';
+      } else {
+        videoId = parsed.searchParams.get('v') || '';
+
+        if (!videoId) {
+          const match = parsed.pathname.match(
+            /^\/(?:shorts|live|embed|v)\/([a-zA-Z0-9_-]{11})/
+          );
+
+          if (match) videoId = match[1];
+        }
+      }
+
+      if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+        setStatus(
+          'YouTube link recognised, but no individual video was found. Please enter a video link.'
+        );
+        return;
+      }
+
+      let preview = document.getElementById('youtubePreview');
+
+      if (!preview) {
+        preview = document.createElement('div');
+        preview.id = 'youtubePreview';
+        preview.style.cssText =
+          'margin-top:16px;width:100%;border-radius:12px;overflow:hidden;';
+        $('addUrl').insertAdjacentElement('afterend', preview);
+      }
+
+      preview.innerHTML = '';
+
+      const frame = document.createElement('iframe');
+      frame.src =
+        'https://www.youtube-nocookie.com/embed/' +
+        encodeURIComponent(videoId);
+
+      frame.title = 'YouTube video preview';
+      frame.style.cssText =
+        'width:100%;aspect-ratio:16/9;border:0;display:block;';
+      frame.allow =
+        'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      frame.allowFullscreen = true;
+      frame.loading = 'lazy';
+
+      preview.appendChild(frame);
+
+      setStatus(
+        'YouTube video recognised. Preview loaded where embedding is allowed. To convert, upload an authorised media file.'
+      );
+
+      return;
+    }
+
     setStatus('Fetching direct media URL…');
-    const response=await fetch(url);
-    if(!response.ok)throw new Error('The server returned '+response.status);
-    const blob=await response.blob();
-    if(!blob.type.startsWith('audio/')&&!blob.type.startsWith('video/')&&!/\.(mp3|mp4|wav|m4a|mov|webm|ogg|flac|aac)(\?|$)/i.test(url))throw new Error('That link does not appear to point to a media file.');
-    const filename=decodeURIComponent(new URL(url).pathname.split('/').pop()||'media-file').replace(/[^\w.\-]+/g,'_');
-    addFiles([new File([blob],filename,{type:blob.type||'application/octet-stream'})]);
-    $('mediaUrl').value=''; switchTab('file');
-  }catch(err){setStatus('Could not access that URL: '+err.message+'. The source may block browser access (CORS), require sign-in, or not be a direct media file.')}
+
+    const response = await fetch(parsed.href);
+
+    if (!response.ok) {
+      throw new Error('The server returned ' + response.status);
+    }
+
+    const blob = await response.blob();
+
+    if (
+      !blob.type.startsWith('audio/') &&
+      !blob.type.startsWith('video/') &&
+      !/\.(mp3|mp4|wav|m4a|mov|webm|ogg|flac|aac|mkv)(\?|$)/i.test(url)
+    ) {
+      throw new Error('That link does not appear to point to a media file.');
+    }
+
+    const filename = decodeURIComponent(
+      parsed.pathname.split('/').pop() || 'media-file'
+    ).replace(/[^\w.\-]+/g, '_');
+
+    addFiles([
+      new File([blob], filename, {
+        type: blob.type || 'application/octet-stream'
+      })
+    ]);
+
+    $('mediaUrl').value = '';
+    switchTab('file');
+
+  } catch (err) {
+    setStatus('Unable to add URL: ' + err.message);
+  }
 };
 async function loadEngine(){
   if(loaded)return;
