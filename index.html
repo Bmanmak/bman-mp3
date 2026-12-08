@@ -167,7 +167,28 @@ $('addUrl').onclick = async () => {
       setStatus(
         'YouTube video recognised. Preview loaded where embedding is allowed. To convert, upload an authorised media file.'
       );
+const uploadBtn = document.createElement('button');
+uploadBtn.textContent = 'UPLOAD & EXTRACT MP3';
+uploadBtn.style.cssText =
+  'width:100%;padding:14px;margin-top:12px;background:#168cff;color:white;border:0;border-radius:10px;font-weight:bold;cursor:pointer;';
 
+uploadBtn.onclick = () => {
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = 'audio/*,video/*';
+
+  fileInput.onchange = () => {
+    if (fileInput.files && fileInput.files.length) {
+      addFiles(Array.from(fileInput.files));
+      switchTab('file');
+      setStatus('File added. Select Convert to MP3 to begin.');
+    }
+  };
+
+  fileInput.click();
+};
+
+preview.appendChild(uploadBtn);
       return;
     }
 
